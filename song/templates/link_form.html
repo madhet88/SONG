@@ -1,0 +1,54 @@
+{% extends "user_base.html" %}
+{% block body %}
+<div class="formgrid">
+  <div class="glass panel">
+    <h1>{{ t('edit_link_title') if link else t('new_link_title') }}</h1>
+    <form method="post" id="linkForm" enctype="multipart/form-data" autocomplete="off">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <input type="hidden" name="actions" id="actionsInput" value="[]">
+
+      <label for="title">{{ t('f_title') }}</label>
+      <input id="title" name="title" required maxlength="80" placeholder="{{ t('f_title_ph') }}" value="{{ f.title if f else (link.title if link else '') }}">
+      <span class="hint">{{ t('f_title_hint') }}</span>
+
+      <label for="dest">{{ t('f_dest') }}</label>
+      <input id="dest" name="dest_url" type="url" required maxlength="2000" dir="ltr" placeholder="{{ t('f_dest_ph') }}" value="{{ f.dest_url if f else (link.dest_url if link else '') }}">
+      <span class="hint">{{ t('f_dest_hint') }}</span>
+
+      <label for="bg">{{ t('f_bg') }}</label>
+      <input id="bg" name="bg" type="file" accept="image/png,image/jpeg,image/webp,image/gif"{% if not plan_info.bg %} disabled{% endif %}>
+      {% if plan_info.bg %}<span class="hint">{{ t('f_bg_hint') }}</span>
+      {% else %}<span class="hint">{{ t('bg_locked') }} <a href="{{ url_for('plans') }}">{{ t('upgrade') }}</a></span>{% endif %}
+      {% if link and link.bg %}
+        <label class="chk"><input type="checkbox" name="remove_bg" value="1" id="rmBg"> {{ t('f_bg_remove') }}</label>
+      {% endif %}
+
+      <label>{{ t('f_actions') }}</label>
+      <div id="acts" data-max="{{ plan_info.steps }}" data-initial='{{ actions|tojson }}' data-ui='{{ ui|tojson }}'>
+        <div id="actList"></div>
+        <p class="hint">{{ t('add_step') }}:</p>
+        <div id="palette"></div>
+        <p class="hint">{{ t('ad_after_hint') }}</p>
+      </div>
+
+      <div class="row mt">
+        <button class="btn primary">{{ t('f_save') }}</button>
+        <a class="btn ghost" href="{{ url_for('links') }}">{{ t('cancel') }}</a>
+      </div>
+    </form>
+  </div>
+
+  <aside class="glass panel pv" id="pv" data-bg="{{ url_for('upload', name=link.bg) if link and link.bg else '' }}"
+         data-name="{{ t('name_here') }}" data-after="{{ t('preview_after') }}" data-origin-hint="{{ t('your_link') }}">
+    <img class="pvimg" id="pvImg" alt="" hidden>
+    <p class="pvtag">{{ t('preview') }} · {{ t('preview_hint') }}</p>
+    <h1 id="pvTitle"></h1>
+    <p class="hint">{{ t('locker_hint') }}</p>
+    <ul class="acts" id="pvActs"></ul>
+    <div class="meter"><span>{{ t('progress') }}</span><span id="pvCount">0/0</span></div>
+    <div class="bar"><i></i></div>
+    <button type="button" class="btn primary wide" disabled>{{ t('unlock_btn') }}</button>
+    <p class="foot" dir="ltr" id="pvUrl"></p>
+  </aside>
+</div>
+{% endblock %}

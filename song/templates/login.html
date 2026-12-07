@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ t('login_title') }} · {{ site_name }}{% endblock %}
+{% block content %}
+{% from "_macros.html" import dicon %}
+<div class="center">
+  <div class="glass authbox">
+    <h1>{{ t('login_title') }}</h1>
+    <p class="muted">{{ t('login_note') }}</p>
+    {% if discord_on %}
+      <a class="btn discord wide big" href="{{ url_for('discord_login') }}">{{ dicon() }} {{ t('discord_btn') }}</a>
+    {% else %}
+      <p class="flash err">{{ t('discord_off') }}</p>
+    {% endif %}
+    {% if invite %}<p class="hint"><a href="{{ invite }}" target="_blank" rel="noopener">{{ t('join_server') }}</a></p>{% endif %}
+  </div>
+</div>
+{% endblock %}

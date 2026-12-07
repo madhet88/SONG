@@ -1,0 +1,52 @@
+{% extends "admin_base.html" %}
+{% block body %}
+<div class="glass panel">
+  <h1>{{ t('nav_accounts') }}</h1>
+  <form method="get"><input name="q" value="{{ q }}" placeholder="{{ t('search_acc') }}" maxlength="50"></form>
+  <div class="scroll mt"><table>
+    <tr><th>{{ t('col_name') }}</th><th>Discord ID</th><th>{{ t('col_role') }}</th><th>{{ t('col_plan') }}</th><th>{{ t('links_count') }}</th><th>{{ t('col_status') }}</th><th></th></tr>
+    {% for u in rows %}
+    <tr>
+      <td>{{ u.dname or u.username }}<br><span class="hint">@{{ u.username }}</span></td>
+      <td dir="ltr">{{ u.discord_id or '-' }}</td>
+      <td><span class="tag">{{ t('role_' ~ u.role) }}</span>{% if u.id == primary %} <span class="tag on">★</span>{% endif %}</td>
+      <td>{{ t('plan_' ~ (u.plan or 'free')) }}</td><td>{{ u.n }}</td>
+      <td><span class="tag {{ 'on' if u.active else 'off' }}">{{ t('active') if u.active else t('banned_tag') }}</span></td>
+      <td><div class="row">
+        <a class="btn sm" href="{{ url_for('a_account', uid=u.id) }}">{{ t('account_view') }}</a>
+        {% if can('bans') and u.id != user.id and u.id != primary and (user.role == 'owner' or u.role == 'user') %}
+        <form method="post" action="{{ url_for('a_account_op', uid=u.id, op='toggle') }}">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <button class="btn sm {{ 'danger' if u.active }}">{{ t('ban') if u.active else t('unban') }}</button>
+        </form>
+        {% endif %}
+      </div></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+</div>
+
+{% if can('bans') %}
+<div class="glass panel">
+  <h2>{{ t('ban_by_id') }}</h2>
+  <form method="post" action="{{ url_for('a_ban_id') }}" class="row" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <input class="inline-in" name="ident" required maxlength="60" placeholder="{{ t('ban_ph') }}" dir="ltr">
+    <input class="inline-in" name="reason" maxlength="80" placeholder="{{ t('sec_reason') }}">
+    <button class="btn danger">{{ t('ban') }}</button>
+  </form>
+  {% if banned %}
+  <h2 class="mt">{{ t('banned_list') }}</h2>
+  <div class="scroll"><table>
+    <tr><th>{{ t('col_name') }}</th><th>Discord ID</th><th>{{ t('sec_reason') }}</th><th>{{ t('col_time') }}</th><th></th></tr>
+    {% for b in banned %}
+    <tr><td>{{ b.name or '-' }}</td><td dir="ltr">{{ b.discord_id }}</td><td>{{ b.reason or '-' }}</td><td>{{ b.ts|datetime }}</td>
+      <td><form method="post" action="{{ url_for('a_unban_id') }}">
+        <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="did" value="{{ b.discord_id }}">
+        <button class="btn sm">{{ t('unban') }}</button></form></td></tr>
+    {% endfor %}
+  </table></div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

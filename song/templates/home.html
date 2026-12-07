@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <p class="big">{{ site_name }}</p>
+  <h1>{{ t('home_hero') }}</h1>
+  <p class="muted">{{ t('home_sub') }}</p>
+  <p class="tag on earn-tag">💰 {{ t('home_earn').format(rate=rate) }}</p>
+  <div class="row center-row">
+    {% if user %}
+      <a class="btn primary" href="{{ url_for('dashboard') }}">{{ t('nav_dashboard') }}</a>
+    {% else %}
+      {% from "_macros.html" import dicon %}
+      <a class="btn discord" href="{{ url_for('user_login') }}">{{ dicon() }} {{ t('discord_btn') }}</a>
+    {% endif %}
+  </div>
+</section>
+{% if site_update %}
+<section class="glass panel update-card">
+  <div class="tag on">{{ t('latest_update') }}{% if site_update.ts %} · {{ site_update.ts|date }}{% endif %}</div>
+  {% if site_update.title %}<h2>{{ site_update.title }}</h2>{% endif %}
+  <p class="pre">{{ site_update.text }}</p>
+</section>
+{% endif %}
+<section class="stats home-stats">
+  <div class="glass stat"><b>{{ stats.visitors }}</b><span class="muted">{{ t('hs_visitors') }}</span></div>
+  <div class="glass stat"><b>{{ stats.links }}</b><span class="muted">{{ t('hs_links') }}</span></div>
+  <div class="glass stat"><b>{{ stats.unlocks }}</b><span class="muted">{{ t('hs_unlocks') }}</span></div>
+  <div class="glass stat"><b>{{ stats.users }}</b><span class="muted">{{ t('hs_users') }}</span></div>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_login_title') }}{% endblock %}
+{% block content %}
+<div class="center">
+  <form class="glass authbox" method="post" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <h1>{{ t('admin_login_title') }}</h1>
+    <label for="u">{{ t('username') }}</label>
+    <input id="u" name="ident" required maxlength="40" autocomplete="username" autofocus>
+    <label for="p">{{ t('password') }}</label>
+    <input id="p" name="password" type="password" required maxlength="200" autocomplete="current-password">
+    <p><button class="btn primary wide">{{ t('login_btn') }}</button></p>
+  </form>
+</div>
+{% endblock %}

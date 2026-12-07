@@ -1,0 +1,35 @@
+{% extends "user_base.html" %}
+{% block body %}
+<div class="glass panel">
+  <div class="row">
+    <h1>{{ t('links_title') }}</h1>
+    <a class="btn primary" href="{{ url_for('link_new') }}">{{ t('new_link') }}</a>
+    <a class="btn" href="{{ url_for('export_csv') }}">{{ t('export_csv') }}</a>
+  </div>
+  <form method="get" class="mt"><input name="q" value="{{ q }}" placeholder="{{ t('search') }}" maxlength="50"></form>
+  {% if rows %}
+  <div class="scroll mt"><table>
+    <tr><th>{{ t('col_title') }}</th><th>{{ t('earn_raw') }}</th><th>{{ t('earn_valid') }}</th><th>{{ t('col_unlocks') }}</th><th>{{ t('nav_earnings') }}</th><th>{{ t('col_created') }}</th><th>{{ t('col_status') }}</th><th></th></tr>
+    {% for l in rows %}
+    <tr>
+      <td>{{ l.title }}<br><a class="hint" dir="ltr" href="{{ url_for('locker', slug=l.slug) }}" target="_blank" rel="noopener">{{ request.host_url }}l/{{ l.slug }}</a></td>
+      <td>{{ l.views }}</td><td>{{ l.valid_views or 0 }}</td><td>{{ l.unlocks }}</td><td>{{ l.earn_micro|usd }}{% if l.earn_off %} <span class="tag off">{{ t('earn_frozen') }}</span>{% endif %}</td><td>{{ l.created|date }}</td>
+      <td><span class="tag {{ 'on' if l.active else 'off' }}">{{ t('active') if l.active else t('disabled') }}</span></td>
+      <td><div class="row">
+        <button type="button" class="btn sm" data-copy="/l/{{ l.slug }}" data-done="{{ t('copied') }}">{{ t('copy') }}</button>
+        <a class="btn sm" href="{{ url_for('link_edit', link_id=l.id) }}">{{ t('edit') }}</a>
+        <form method="post" action="{{ url_for('link_toggle', link_id=l.id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <button class="btn sm">{{ t('disable') if l.active else t('enable') }}</button>
+        </form>
+        <form method="post" action="{{ url_for('link_delete', link_id=l.id) }}" data-confirm="{{ t('confirm_delete') }}">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <button class="btn sm danger">{{ t('delete') }}</button>
+        </form>
+      </div></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="muted mt">{{ t('empty_links') }}</p>{% endif %}
+</div>
+{% endblock %}

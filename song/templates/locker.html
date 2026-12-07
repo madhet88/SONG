@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ link.title }} · {{ site_name }}{% endblock %}
+{% block content %}
+{% if bg %}<img class="pagebg" src="{{ url_for('upload', name=bg) }}" alt=""><div class="shade"></div>{% endif %}
+<section class="glass locker" data-slug="{{ link.slug }}" data-total="{{ total }}" data-vt="{{ vt }}"
+         data-wait="{{ t('wait_text') }}" data-unlocking="{{ t('unlocking') }}" data-err="{{ t('net_error') }}">
+  <h1>{{ link.title }}</h1>
+  <p class="hint">{{ t('locker_hint') }}</p>
+  <ul class="acts">
+    {% for a in items %}
+    <li>
+      <button type="button" class="act {{ a.cls }}{% if a.done %} is-done{% endif %}"
+              data-idx="{{ a.idx }}" data-label="{{ t('a_' ~ a.type) }}"{% if a.done %} disabled{% endif %}>
+        <span class="ico">{{ '✓' if a.done else a.icon }}</span>
+        <span class="lbl">{{ t('a_' ~ a.type) }}</span>
+      </button>
+    </li>
+    {% endfor %}
+    {% if hidden %}<li class="locked-note">{{ t('locked_steps').format(n=hidden) }}</li>{% endif %}
+  </ul>
+  <div class="meter"><span>{{ t('progress') }}</span><span class="count">{{ done }}/{{ total }}</span></div>
+  <div class="bar"><i></i></div>
+  <button type="button" id="unlockBtn" class="btn primary wide" disabled>{{ t('unlock_btn') }}</button>
+  <p class="foot">{{ t('locker_stats').format(v=link.views, u=link.unlocks) }}</p>
+  {% if brand %}<p class="foot">{{ t('powered') }} {{ site_name }}</p>{% endif %}
+</section>
+{% endblock %}

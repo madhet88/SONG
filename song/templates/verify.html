@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ t('dm_verify_title') }} · {{ site_name }}{% endblock %}
+{% block content %}
+{% from "_macros.html" import dicon %}
+<div class="center">
+  <div class="glass authbox">
+    <h1>{{ dicon() }} {{ t('dm_verify_title') }}</h1>
+    <p class="muted">{{ t('dm_verify_sub') }}</p>
+    <form method="post" autocomplete="off">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <label for="c">{{ t('code') }}</label>
+      <input id="c" class="codein" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" autofocus>
+      <p><button class="btn primary wide">{{ t('verify_btn') }}</button></p>
+    </form>
+    <form method="post" action="{{ url_for('verify_resend') }}">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <button class="btn ghost wide">{{ t('resend') }}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "user_base.html" %}
+{% block body %}
+<div class="glass panel">
+  <h1>{{ t('pay_title') }} · {{ t('plan_' ~ plan) }}</h1>
+  <p class="muted">{{ t('pay_amount') }}: <b>{{ amount }} {{ t('pay_egp') }}</b> · <b>{{ usd }} USDT</b></p>
+  <div class="paygrid">
+    <section class="paycard">
+      <h2>{{ t('pay_vodafone_card') }}</h2>
+      {% if not cfg.number %}
+        <p class="muted">{{ t('pay_unavailable') }}</p>
+      {% else %}
+      <ol class="steps">
+        <li>{{ t('pay_s1') }}
+          <div class="paybox"><div><span class="muted">{{ t('pay_number') }}</span><b dir="ltr" class="num">{{ cfg.number }}</b></div>
+            <div><span class="muted">{{ t('pay_amount') }}</span><b class="num">{{ amount }} {{ t('pay_egp') }}</b></div></div></li>
+        <li>{{ t('pay_s2') }}</li>
+      </ol>
+      <form method="post" enctype="multipart/form-data" autocomplete="off">
+        <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="method" value="vodafone">
+        <label for="ph">{{ t('pay_phone') }}</label>
+        <input id="ph" name="phone" required inputmode="numeric" pattern="01[0-9]{9}" maxlength="11" dir="ltr" placeholder="01XXXXXXXXX">
+        <label for="pf">{{ t('pay_proof') }}</label>
+        <input id="pf" name="proof" type="file" required accept="image/png,image/jpeg,image/webp,image/gif">
+        <p><button class="btn primary">{{ t('pay_submit') }}</button></p>
+      </form>
+      {% endif %}
+    </section>
+
+    <section class="paycard">
+      <h2>{{ t('pay_binance_card') }}</h2>
+      {% if not (cfg.bpid or cfg.baddr) %}
+        <p class="muted">{{ t('pay_binance_off') }}</p>
+      {% else %}
+      <ol class="steps">
+        <li>{{ t('pay_bsend').format(usd=usd) }}
+          <div class="paybox">
+            {% if cfg.bpid %}<div><span class="muted">{{ t('pay_bid') }}</span><b dir="ltr" class="num">{{ cfg.bpid }}</b></div>{% endif %}
+            {% if cfg.baddr %}<div><span class="muted">{{ t('pay_baddr') }} ({{ cfg.bnet }})</span><b dir="ltr" class="addr">{{ cfg.baddr }}</b></div>{% endif %}
+          </div></li>
+        <li>{{ t('pay_s2') }}</li>
+      </ol>
+      <form method="post" enctype="multipart/form-data" autocomplete="off">
+        <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="method" value="binance">
+        <label for="tx">{{ t('pay_txid') }}</label>
+        <input id="tx" name="txid" required maxlength="100" dir="ltr" pattern="[A-Za-z0-9]{8,100}">
+        <label for="bu">{{ t('pay_buid') }}</label>
+        <input id="bu" name="binance_uid" maxlength="40" dir="ltr">
+        <label for="bf">{{ t('pay_proof') }}</label>
+        <input id="bf" name="proof" type="file" required accept="image/png,image/jpeg,image/webp,image/gif">
+        <p><button class="btn primary">{{ t('pay_submit') }}</button></p>
+      </form>
+      {% endif %}
+    </section>
+  </div>
+  <p><a class="btn ghost" href="{{ url_for('plans') }}">{{ t('cancel') }}</a></p>
+</div>
+{% endblock %}

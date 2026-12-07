@@ -1,0 +1,39 @@
+{% extends "user_base.html" %}
+{% block body %}
+{% if site_update %}
+<div class="glass panel update-card">
+  <div class="tag on">{{ t('latest_update') }}{% if site_update.ts %} · {{ site_update.ts|date }}{% endif %}</div>
+  {% if site_update.title %}<h2>{{ site_update.title }}</h2>{% endif %}
+  <p class="pre">{{ site_update.text }}</p>
+</div>
+{% endif %}
+<div class="stats">
+  <div class="glass stat"><span class="muted">{{ t('stat_links') }}</span><b>{{ stats.links }}</b></div>
+  <div class="glass stat"><span class="muted">{{ t('stat_views') }}</span><b>{{ stats.views }}</b></div>
+  <div class="glass stat"><span class="muted">{{ t('stat_unlocks') }}</span><b>{{ stats.unlocks }}</b></div>
+  <div class="glass stat"><span class="muted">{{ t('stat_conv') }}</span><b>{{ stats.conv }}%</b></div>
+</div>
+<div class="glass panel earn-strip">
+  <div><span class="muted">{{ t('earn_views') }}</span><b>{{ bal.views }}</b></div>
+  <div><span class="muted">{{ t('earn_total') }}</span><b>{{ bal.total|usd2 }}</b></div>
+  <div><span class="muted">{{ t('earn_available') }}</span><b class="ok">{{ bal.available|usd2 }}</b></div>
+  <a class="btn primary" href="{{ url_for('earnings') }}">{{ t('nav_earnings') }}</a>
+</div>
+<div class="glass panel">
+  <h2>{{ t('chart_title') }}</h2>
+  <div class="chart" data-chart='{{ chart|tojson }}'></div>
+  <div class="legend"><span><i class="dot dv"></i>{{ t('views') }}</span><span><i class="dot du"></i>{{ t('unlocks') }}</span></div>
+</div>
+<div class="glass panel">
+  <h2>{{ t('top_links') }}</h2>
+  {% if top %}
+  <div class="scroll"><table>
+    <tr><th>{{ t('col_title') }}</th><th>{{ t('col_views') }}</th><th>{{ t('col_unlocks') }}</th></tr>
+    {% for l in top %}<tr><td>{{ l.title }}</td><td>{{ l.views }}</td><td>{{ l.unlocks }}</td></tr>{% endfor %}
+  </table></div>
+  {% else %}
+  <p class="muted">{{ t('empty_links') }}</p>
+  <a class="btn primary" href="{{ url_for('link_new') }}">{{ t('nav_new') }}</a>
+  {% endif %}
+</div>
+{% endblock %}

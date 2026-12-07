@@ -1,0 +1,15 @@
+{% extends "user_base.html" %}
+{% block body %}
+{% from "_macros.html" import avatar %}
+<div class="glass panel">
+  <h1>{{ t('nav_profile') }}</h1>
+  <div class="row profile-head">
+    {{ avatar(user) }}
+    <div>
+      <b>{{ user.dname or user.username }}</b>
+      <div class="hint" dir="ltr">Discord ID: {{ user.discord_id or '-' }}</div>
+      <div class="hint">{{ t('current_plan') }}: {{ t('plan_' ~ plan_name) }}{% if plan_name != 'free' %} · {{ t('expires') }} {{ until|date }}{% endif %}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

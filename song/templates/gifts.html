@@ -1,0 +1,44 @@
+{% extends "admin_base.html" %}
+{% block body %}
+{% if new_codes %}
+<div class="glass panel newcodes">
+  <h2>🎁 {{ t('gift_new_codes') }}</h2>
+  <pre dir="ltr" class="codes">{% for c in new_codes %}{{ c }}
+{% endfor %}</pre>
+</div>
+{% endif %}
+<div class="glass panel">
+  <h1>{{ t('gift_title') }}</h1>
+  <form method="post" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <div class="formrow">
+      <div><label>{{ t('gift_plan') }}</label>
+        <select name="plan"><option value="medium">{{ t('plan_medium') }}</option><option value="high">{{ t('plan_high') }}</option></select></div>
+      <div><label>{{ t('gift_days') }}</label><input name="days" type="number" min="1" max="365" value="30" required></div>
+      <div><label>{{ t('gift_uses') }}</label><input name="uses" type="number" min="1" max="1000" value="1" required></div>
+      <div><label>{{ t('gift_count') }}</label><input name="count" type="number" min="1" max="20" value="1" required></div>
+    </div>
+    <label>{{ t('gift_note') }}</label>
+    <input name="note" maxlength="60">
+    <p><button class="btn primary">{{ t('gift_create') }}</button></p>
+  </form>
+</div>
+{% if rows %}
+<div class="glass panel">
+  <div class="scroll"><table>
+    <tr><th>{{ t('gift_code') }}</th><th>{{ t('gift_plan') }}</th><th>{{ t('gift_days') }}</th><th>{{ t('gift_uses') }}</th><th>{{ t('gift_used') }}</th><th>{{ t('gift_note') }}</th><th>{{ t('col_status') }}</th><th></th></tr>
+    {% for c in rows %}
+    <tr>
+      <td dir="ltr"><code>{{ c.code }}</code></td><td>{{ t('plan_' ~ c.plan) }}</td><td>{{ c.days }}</td>
+      <td>{{ c.uses }}/{{ c.max_uses }}</td><td>{{ (used.get(c.id) or [])|join(', ') or '-' }}</td><td>{{ c.note or '' }}</td>
+      <td><span class="tag {{ 'on' if c.active and c.uses < c.max_uses else 'off' }}">{{ t('active') if c.active and c.uses < c.max_uses else t('disabled') }}</span></td>
+      <td><div class="row">
+        <form method="post" action="{{ url_for('a_gift_op', gid=c.id, op='toggle') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="btn sm">{{ t('disable') if c.active else t('enable') }}</button></form>
+        <form method="post" action="{{ url_for('a_gift_op', gid=c.id, op='delete') }}" data-confirm="{{ t('confirm_delete') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="btn sm danger">{{ t('delete') }}</button></form>
+      </div></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endif %}
+{% endblock %}

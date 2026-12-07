@@ -1,0 +1,40 @@
+{% extends "admin_base.html" %}
+{% block body %}
+<div class="glass panel">
+  <h1>{{ t('ads_title') }}</h1>
+  <p class="muted">{{ t('ads_hint') }}</p>
+  <form method="post" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <label for="au">{{ t('ad_url') }}</label>
+    <input id="au" name="url" type="url" required maxlength="2000">
+    <label for="al">{{ t('ad_label') }}</label>
+    <input id="al" name="label" maxlength="60">
+    <p><button class="btn primary">{{ t('add') }}</button></p>
+  </form>
+</div>
+
+{% if rows %}
+<div class="glass panel scroll">
+  <table>
+    <tr><th>{{ t('ad_label') }}</th><th>{{ t('ad_url') }}</th><th>{{ t('col_status') }}</th><th></th></tr>
+    {% for a in rows %}
+    <tr>
+      <td>{{ a.label or '-' }}</td>
+      <td>{{ a.url[:60] }}{{ '…' if a.url|length > 60 }}</td>
+      <td><span class="tag {{ 'on' if a.active else 'off' }}">{{ t('active') if a.active else t('disabled') }}</span></td>
+      <td><div class="row">
+        <form method="post" action="{{ url_for('ad_op', ad_id=a.id, op='toggle') }}">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <button class="btn sm">{{ t('disable') if a.active else t('enable') }}</button>
+        </form>
+        <form method="post" action="{{ url_for('ad_op', ad_id=a.id, op='delete') }}" data-confirm="{{ t('confirm_delete') }}">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <button class="btn sm danger">{{ t('delete') }}</button>
+        </form>
+      </div></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

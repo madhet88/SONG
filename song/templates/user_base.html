@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% set panel = true %}
+{% block content %}
+{% from "_macros.html" import avatar %}
+<div class="shell">
+  <aside class="glass side">
+    <div class="who">{{ avatar(user) }}<span>{{ user.dname or user.username }}</span></div>
+    {% set ep = request.endpoint %}
+    <nav>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'on' if ep == 'dashboard' }}">{{ t('nav_dashboard') }}</a>
+      <a href="{{ url_for('links') }}" class="{{ 'on' if ep == 'links' }}">{{ t('nav_links') }}</a>
+      <a href="{{ url_for('link_new') }}" class="{{ 'on' if ep == 'link_new' }}">{{ t('nav_new') }}</a>
+      <a href="{{ url_for('earnings') }}" class="{{ 'on' if ep == 'earnings' }}">{{ t('nav_earnings') }}</a>
+      <a href="{{ url_for('plans') }}" class="{{ 'on' if ep in ('plans', 'pay') }}">{{ t('nav_plans') }}</a>
+      <a href="{{ url_for('profile') }}" class="{{ 'on' if ep == 'profile' }}">{{ t('nav_profile') }}</a>
+      {% if user.role in ('owner', 'admin') %}<a href="{{ url_for('a_dashboard') }}">{{ t('nav_admin_panel') }}</a>{% endif %}
+    </nav>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <button class="btn ghost wide">{{ t('nav_logout') }}</button>
+    </form>
+  </aside>
+  <section>{% block body %}{% endblock %}</section>
+</div>
+{% endblock %}
