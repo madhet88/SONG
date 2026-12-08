@@ -1,8 +1,0 @@
-{% extends "base.html" %}
-{% block content %}
-<section class="hero">
-  <p class="big">{{ code }}</p>
-  <p class="muted">{{ t('err_' ~ code) }}</p>
-  <a class="btn primary" href="{{ url_for('home') }}">{{ t('back_home') }}</a>
-</section>
-{% endblock %}
